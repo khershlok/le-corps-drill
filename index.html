@@ -107,13 +107,13 @@ td.n { font-family: var(--mono); font-size: .8rem; text-align: right; color: var
       <div style="display:flex;gap:6px">
         <button type="button" class="ghost" id="hint">Hint</button>
         <button type="button" class="ghost" id="skip">Show answer</button>
+        <button type="button" class="ghost" id="reset">Reset</button>
       </div>
     </div>
     <div class="feedback idle" id="fb" aria-live="polite">Type the French word and press Enter. Missed words come back more often.</div>
     <details>
       <summary>Word list and your accuracy</summary>
       <table><tbody id="list"></tbody></table>
-      <div style="margin-top:12px"><button type="button" class="ghost" id="reset">Reset progress</button></div>
     </details>
   </section>
 </div>
@@ -128,8 +128,9 @@ const WORDS = [
 const $ = id => document.getElementById(id);
 const KEY = "le-corps-v1";
 let st = { w: WORDS.map(() => ({ r: 0, t: 0, weight: 3 })), right: 0, total: 0, streak: 0, best: 0 };
-try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.w && s.w.length === WORDS.length) st = s; } catch (e) {}
-const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} };
+// Starts fresh every visit: nothing is kept between visits (and old saved progress is cleared).
+try { localStorage.removeItem(KEY); } catch (e) {}
+const save = () => {};
 
 let cur = -1, last = -1, answered = false, hintLvl = 0, missedThis = false;
 
@@ -168,7 +169,7 @@ function check() {
   const show = `<span class="ans">${want}</span>`;
   let ok = false, msg;
   if (got === want) { ok = true; msg = `Correct! ${show}`; }
-  else if (strip(got) === strip(want)) { ok = true; msg = `Correct, but watch the accent: ${show}`; }
+  else if (strip(got) === strip(want)) { msg = `Check the accents: they count. It's ${show}`; }
   else if (strip(noun(got)) === strip(noun(want))) { msg = `Right word, wrong or missing article. It's ${show}`; }
   else { msg = `Not quite. It's ${show}`; }
   if (hintLvl > 0 && ok) msg += " (with a hint)";
